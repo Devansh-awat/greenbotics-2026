@@ -12,10 +12,11 @@ Quick Highlights of our documentation are available in [Presentation PDF](docs/E
 <!-- TOC:BEGIN -->
 
 1. [Introduction](#1-introduction)
-   - 1.1 [Summary and Performance Video](#11-summary-and-performance-video)
-   - 1.2 [Vision](#12-vision)
-   - 1.3 [The Team](#13-the-team)
-   - 1.4 [Vehicle Photos](#14-vehicle-photos)
+   - 1.1 [The Team](#11-the-team)
+   - 1.2 [Summary and Performance Video](#12-summary-and-performance-video)
+   - 1.3 [Vision](#13-vision)   
+   - 1.4 [Engineering Highlights](#14-engineering-highlights)
+   - 1.5 [Vehicle Photos](#15-vehicle-photos)
 2. [Mobility and Mechanical Design](#2-mobility-and-mechanical-design)
    - 2.1 [Drivetrain Selection](#21-drivetrain-selection)
    - 2.2 [Vehicle Dimensions](#22-vehicle-dimensions)
@@ -24,7 +25,7 @@ Quick Highlights of our documentation are available in [Presentation PDF](docs/E
    - 2.5 [Wheel Selection](#25-wheel-selection)
    - 2.6 [Speed Torque Calculation (Drive Motor Selection)](#26-speed-torque-calculation-drive-motor-selection)
    - 2.7 [Steering Motor Selection](#27-steering-motor-selection)
-   - 2.8 [3D Printed Parts](#28-3d-printed-parts)
+   - 2.8 [Chassis Design](#28-chassis-design)
    - 2.9 [Mobility Inaccuracies and Mitigation](#29-mobility-inaccuracies-and-mitigation)
    - 2.10 [Experiments](#210-experiments)
 3. [Power and Sensor Architecture](#3-power-and-sensor-architecture)
@@ -52,10 +53,11 @@ Quick Highlights of our documentation are available in [Presentation PDF](docs/E
    - 4.9 [Robot Testing](#49-robot-testing)
    - 4.10 [Performance Optimizations](#410-performance-optimizations)
    - 4.11 [Troubleshooting and Debugging](#411-troubleshooting-and-debugging)
+   - 4.12 [MATLAB Simulation (MathWorks Modeling Award)](#412-matlab-simulation-mathworks-modeling-award)
 5. [Systems Thinking and Engineering Decisions](#5-systems-thinking-and-engineering-decisions)
    - 5.1 [System Overview](#51-system-overview)
    - 5.2 [Shared Constraints](#52-shared-constraints)
-   - 5.3 [Cross-Subsystem Decision Case Studies](#53-cross-subsystem-decision-case-studies)
+   - 5.3 [Cross-Subsystem Trade-Offs](#53-cross-subsystem-trade-offs)
    - 5.4 [Risk and Failure Modes](#54-risk-and-failure-modes)
    - 5.5 [Iteration and Testing Cycle Summary](#55-iteration-and-testing-cycle-summary)
    - 5.6 [Cross-Subsystem Troubleshooting](#56-cross-subsystem-troubleshooting)
@@ -66,7 +68,6 @@ Quick Highlights of our documentation are available in [Presentation PDF](docs/E
    - 6.4 [Testing Workflow](#64-testing-workflow)
    - 6.5 [Parts List (Bill of Materials)](#65-parts-list-bill-of-materials)
    - 6.6 [Engineering Journal](#66-engineering-journal)
-   - 6.7 [MATLAB Simulation (MathWorks Modeling Award)](#67-matlab-simulation-mathworks-modeling-award)
 7. [Further Improvements](#7-further-improvements)   
 
 <!-- TOC:END -->
@@ -79,26 +80,7 @@ We are team Greenbotics and are competing in WRO 2026 Future Engineers category.
 
 <img src="docs/diagrams/WRO_2025_score.png" alt="WRO 2025 Future Engineers scoreboard showing a full score for Greenbotics in all four rounds" width="70%"/>
 
----
-
-## 1.1 Summary and Performance Video
-
-**We recommend you to watch the summary video to get a quick understanding of our robot and documentation.**
-- [Summary Video](https://www.youtube.com/watch?v=1HkggaUbG9Q&list=PLMdippUF4xxo&index=1)
-- [Open Challenge Performance Video](https://www.youtube.com/watch?v=OW5V_LRIKNU&list=PLMdippUF4xxo&index=2) (16 seconds)
-- [Obstacle Challenge With Surprise Rule Performance Video](https://www.youtube.com/watch?v=mot9fPSUmmQ&list=PLMdippUF4xxo&index=3) (40 seconds)
-
----
-
-## 1.2 Vision
-
-Even though we had a robot from WRO 2025 that performed perfectly across all rounds, we decided to challenge ourselves to achieve **Speed With Accuracy**. This led us to rethink many aspects like steering, gears, chassis, motors, sensors , safety features and efficiency of software algorithms. We achieved 2x speed while maintaining 100% accuracy with this redesign. **This document explains in detail the reasons for all choices, our experiments, tradeoffs, algorithms and iterations.**
-
-<img src="docs/diagrams/Vision_2026.png" alt="Vision 2026" width="850">
-
----
-
-## 1.3 The Team
+## 1.1 The Team
 
 <table style="width: 100%; text-align: center; border-collapse: collapse;">
    <tr>
@@ -117,7 +99,50 @@ Paresh Gambhava is our coach from The Robotronics Club, Ahmedabad
 
 ---
 
-## 1.4 Vehicle Photos
+## 1.2 Summary and Performance Video
+
+**We recommend you to watch the summary video to get a quick understanding of our robot and documentation.**
+- [Summary Video](https://www.youtube.com/watch?v=1HkggaUbG9Q&list=PLMdippUF4xxo&index=1)
+- [Open Challenge Performance Video](https://www.youtube.com/watch?v=OW5V_LRIKNU&list=PLMdippUF4xxo&index=2) (16 seconds)
+- [Obstacle Challenge With Surprise Rule Performance Video](https://www.youtube.com/watch?v=mot9fPSUmmQ&list=PLMdippUF4xxo&index=3) (40 seconds)
+
+---
+
+## 1.3 Vision
+
+Even though we had a robot from WRO 2025 that performed perfectly across all rounds, we decided to challenge ourselves to achieve **Speed With Accuracy**. This led us to rethink many aspects like steering, gears, chassis, motors, sensors , safety features and efficiency of software algorithms. We achieved 2x speed while maintaining 100% accuracy with this redesign. **This document explains in detail the reasons for all choices, our experiments, tradeoffs, algorithms and iterations.**
+
+<img src="docs/diagrams/Vision_2026.png" alt="Vision 2026" width="850">
+
+---
+
+## 1.4 Engineering Highlights
+
+- **Simplified Architecture:** Single Raspberry Pi 5 running highly efficient code instead of a secondary controller, simplifying logic, code, electronics, and wiring ([Section 3.8](#38)).
+- **Natural Navigation:** Image-based navigation modeled on human driving, avoiding unnatural reversals in the middle of the lane or sudden lane switching.
+- **Memory-Based Speed Optimization:** Speed gains in the 2nd and 3rd laps achieved entirely through image-processing memory, without the complex SLAM required by LIDAR-based robots ([Section 7](#7)).
+- **Open Round:** 14–17 seconds (depending on track layout).
+- **Obstacle Round:** 27–32 seconds (depending on obstacle layout).  
+
+**Snapshot of Robot Design**
+
+| Parameter | Description | Reasoning |
+| :---- | :---- | :---- |
+| Dimensions | L x W x H \= 23cm x 12cm x 28cm | [2.2](#22-vehicle-dimensions) |
+| Weight | 806 g | [5.2.2](#522-vehicle-weight-distribution) |
+| Drivetrain | Rear wheel drive | [2.1](#21-drivetrain-selection) |
+| Drive motor | Pololu 4861 | [2.6](#26-speed-torque-calculation-drive-motor-selection) |
+| Steering | Ackerman steering | [2.3](#23-steering-selection) |
+| Steering motor | Savox SV-1232MG | [2.7](#27-steering-motor-selection) |
+| Processor | Raspberry Pi 5 (without secondary controller) | [3.8](#38-microcontroller-raspberry-pi-5-as-single-controller) |
+| Camera | Raspberry Pi Camera Module 3 Wide | [3.7.2](#372-camera) |
+| Distance Sensors | VL53L4CD | [3.7.3](#373-distance-sensor) |
+| IMU | BNO086 | [3.7.4](#374-imu) |
+| Battery | 11.1V 1500mAh 16.65 Wh LiPo | [3.2.1](#321-battery-runtime-estimation) |
+| Circuitry | Custom PCB HAT on top of Rpi | [3.6](#36-wiring-diagram-and-pcb) |
+---
+
+## 1.5 Vehicle Photos
 
 <table>
   <tr>
@@ -235,7 +260,9 @@ The defining constraint in this vehicle is its turning radius for its parallel p
 We strive to keep both the Length and Width as minimum as possible to achieve smallest possible turning radius.
 Length is the minimum length to accommodate the differential gear assembly, drive motor and the steering assembly back to back.  
 Width is the minimum width for the differential assembly, couplings and the wheels attached back to back.  
-This results into a 23 cm long, 12 cm wide and 28 cm high vehicle. The Vehicle dimensions are annotated in [Vehicle Photos](#14-vehicle-photos).
+This results into a 23 cm long, 12 cm wide and 28 cm high vehicle. The Vehicle dimensions are annotated in [Vehicle Photos](#15-vehicle-photos).
+
+The robot weighs 806 g.
 
 ---
 
@@ -279,13 +306,18 @@ We used LEGO differential gear assembly in our last year's robot. While this gav
 1. Gear damage: Plastic gears chip away after continued use.  
 2. Backlash: When the robot makes micro adjustments during parking switching from forward to reverse, the motor rotates slightly before the wheels actually move. This makes software control of the robot inconsistent. If we move the motor a bit more, the robot sometimes hits the walls, if we make the motor move a bit less, it doesn't move.
 
-Both these problems can be resolved with metal differential gears. To allow for precise control, we chose the largest possible gear ratio that could fit in the chassis. We chose a metal differential gear with a 38:13 ratio of ring gear to pinion gear. This gear ratio gives higher torque providing reliable transmission even at lower speeds. There is loss of top speed, but we do not need to race the car so that is fine.
+Both these problems can be resolved with metal differential gears. 
+
+**Reasoning for choice of gear ratio:** To allow for precise control, we chose the largest possible gear ratio that could fit in the chassis. We chose a metal differential gear with a 38:13 ratio of ring gear to pinion gear. This gear ratio gives higher torque providing reliable transmission even at lower speeds. There is loss of top speed, but we do not need to race the car so that is fine. After fixing this gear ratio we chose different motors and compared effective speed.
 
 | Feature | Plastic Differential (e.g., LEGO) | Metal Differential |
 | :---- | :---- | :---- |
 | **Backlash**  | High (Rough control at low speed during parking) | Low (Precise control at low speed during parking) |
 | **Friction** | Plastic-plastic \- higher friction (Prone to low-speed jerky motion) | Metal-metal \- lower friction (Smooth low-speed crawl) |
 | **Rigidity / Prone to damage** | Teeth Chip away after continued usage | Rigid and stable |
+| **Gear Ratio** | 28:20 | 38:13 |
+| **Motor** | EV3 medium motor | Pololu 4861 \| TT-GM25 |
+| **Top Speed** | 0.52 m/s | 1.81 m/s \| 1.35 m/s |
 | **Robot Image with Gear** |<img src="docs/diagrams/mobility/Plastic Differential.png" alt="Robot rear axle fitted with the LEGO plastic differential gear" width="300">|<img src="docs/diagrams/mobility/MetalDifferential.jpeg" alt="Robot rear axle fitted with the 38:13 metal differential gear" width="300">|
 
 ---
@@ -332,6 +364,8 @@ We explored different motors from [Pololu](https://www.pololu.com/product/4861) 
 | Rated stall current | 0.8 A | 2.1 A | 1.8 A |
 
 The Pololu motor natively matches the power source and has better mechanical reliability.
+
+**Speed control of drive motor:** The motor is driven in a closed loop control with encoder feedback. This keeps the speed and distance independent of voltage sag. This is described in detail in [section 2.9.2](#292-battery-voltage-variation) and [4.8](#48-rpm-control-pi-controller-with-feed-forward).
 
 ### 2.6.1 Speed Torque Calculations
 
@@ -423,7 +457,27 @@ We did have one instance of SG90 breaking last year, so we chose the EMAX servo 
 
 ---
 
-## 2.8 3D Printed Parts
+## 2.8 Chassis Design
+
+### 2.8.1  Chassis Design Rationale
+All the elements in this section steer us towards the design of the robot's chassis.
+
+- **Gearbox placement:** The gearbox should be in the center of the rear axle for balanced alignment  
+- **Motor placement:** The motor should be in center so that its shaft attaches to the center of the gear box. This keep the motor weight distribution balanced  
+- **Battery placement:** The battery should be as low as possible and the next possible place is just above the motor. Keeping it to either side of the motor would lead to imbalanced weight distribution.  
+- **Mechanical Stability:** Keeping the battery and the motor at the lowest levels keeps the center of mass as low as possible increasing the mechanical stability of the robot.  
+- **Max Traction:** Adding dead weight to increase traction is inefficient as it increases the power required to drive the vehicle. Weight distribution is an efficient way to increase traction, which we have explored in detail in 5.2.2  
+- **PCB placement:** The top plate mounts the Raspberry Pi on top of which attaches Custom PCB as a HAT.  
+- **Camera position:** The camera should be mounted high to get a wider view and sense of depth. The camera placement logic is described in detail in 3.7.2  
+- **Camera stability:** The camera mount should keep vibrations to the minimum, hence it's made like a C section.  
+- This brings us to the robot design consisting of two layers.
+
+|Bottom Plate|Side View|
+| :---: | :---: |
+| <img src="v-photos/BasePlate.png" alt="Base Plate of robot chassis" width="450"> | <img src="v-photos/Left.png" alt="Left view of complete Robot" width="350"> |
+
+---
+### 2.8.2 3D Printed Parts
 
 Our robot structure is entirely 3-D designed. Here are the various 3-D parts that connect together to give structure to our robot. Robot assembly instructions are in [Section 6.2](#62-robot-build-instructions)
 
@@ -1199,6 +1253,16 @@ After completing 3 laps (12 turns), the robot enters the parking sequence. We ha
 | 4 | Steer into parking at +55°, heading → INITIAL+100° | Back ToF < 160mm |
 | 5 | Forward/reverse maneuver to align parallel | Back ToF ≤ 95mm AND heading ≈ INITIAL±180° |
 
+**Parking Tuning**
+We had to walk backwards for tuning parallel parking.
+- We first measured the turning radius of our robot with experiments. Refer [section 2.3.2](#232-turning-radius-calculations) for experiment details.
+- With the above experiment, we fixed the initial position of the robot for Step 6 in the Parking Phases diagrams.
+- Then we determine the distance the robot needs to move forward in Step 5 after it enters the parking area.
+- Then we determine the initial position at which the Robot needs to enter the parking area in Step 4.
+- Then we determine the position at which the Robot needs to stop in Step 3.
+- Steps 1 & 2 help us get to the right position in Step 3.
+- The Step 3 position is essential as accuracy of subsequent steps is completely dependent on this point from where we start the parking manoeuvre steps 4-5-6.
+
 **Parking Sensors Used**
 
 - **Back ToF:** Knows when robot is close to rear wall of parking slot
@@ -1352,7 +1416,23 @@ per minute - 2 rounds and in 4 mins - 8 rounds
 S1-S4 clock and Anti-clockwise in Practice Round 1 and S5-S8 in Practice Round 2
 ```
 
-### 4.9.2 Obstacle Challenge Testing
+### 4.9.2 Obstacle Challenge Performance Testing
+
+Since the start of this year till the international finals, we have been constantly working on accuracy with speed. Here's how our performance improved through the months:
+
+<img src="docs/diagrams/software/ObstacleRoundPerformance.png" alt="Obstacle Round Performance Graphs Data" width="800">
+Notes:
+
+- The 26th Aug \- 3rd Oct gap is due to our exams\!
+
+Summary: As we neared the competition we reduced our lap time by 33%.
+
+- We ran a total of 1229 runs from March till Nov with 40% of the runs in Nov  
+- The improvement in early Nov is due to improved parking logic which directly attempts parking as it completes the last lap.  
+- The improvement in late Nov is due to speed gain in 2nd/3rd lap based on image processing memory. This is currently undergoing accuracy tests.
+
+#### 4.9.3 Obstacle Challenge Accuracy Testing
+
 
 The only way to achieve high accuracy for the obstacle challenge was to test against multiple field layouts. This coverage had to be complete and also possible to repeat during practice runs at the competition. Our obstacle testing strategy was spread across 3 phases:
 
@@ -1370,7 +1450,7 @@ The only way to achieve high accuracy for the obstacle challenge was to test aga
 
 Note- After Phase 2a we did not measure time as our focus shifted to accuracy and we were not changing speed any more.
 
-#### 4.9.2.1 Phase 1: 6 Difficult Layouts
+#### 4.9.3.1 Phase 1: 6 Difficult Layouts
 
 Before testing combinations systematically, we built six layouts by experience and printed them on the mat layout using [`generate_tough_configs.py`](test/scripts/generate_tough_configs.py) to cover complex scenarios like
 <table style="text-align: center; border-collapse: collapse;">
@@ -1402,7 +1482,7 @@ Below is an image showing how this round of testing was carried out.
 
 Multiple issues were corrected during this phase like wall contacts, near crashes during reversing and even a full crash (MS1). For every failure, we did methodical [Troubleshooting and Debugging](#411-troubleshooting-and-debugging) and improved our tuning parameters as detailed in section [Parameter Tuning](#47-parameter-tuning)
 
-#### 4.9.2.2 Phase 2: 24 Full Coverage Layouts
+#### 4.9.3.2 Phase 2: 24 Full Coverage Layouts
 
 We realised most issues in phase 1 were during the parking exit. We covered all possible combinations of parking exit by making below combinations:
 
@@ -1459,7 +1539,7 @@ Typed layouts, times and defects are in [`test/field_logs/coverage_matrix.md`](t
 
 After tuning the robot, we re-tested the failed scenarios, but did not record every re-test, before moving to the final phase.
 
-#### 4.9.2.3 Phase 3: 7 Optimized Layouts
+#### 4.9.3.3 Phase 3: 7 Optimized Layouts
 
 The goal of this phase was to come up with limited layouts which test the majority of the complex combinations with least changes to the field so that we could get max coverage during practice day.
 
@@ -1489,16 +1569,16 @@ M1 -> M2 (4 moves): Place 18R; Remove 19(R); Swap 10(R->G), 15(G->R)
 
 *Page 1 of [`pillar_sequence_transitions.pdf`](test/master_test_layouts/phase3/pillar_sequence_transitions.pdf) — our competition run-book showing two layouts, run clockwise and anti-clockwise (4 runs, \~160–180 seconds), plus one optimized changeover, that fit inside a 4 minute practice slot.*
 
-#### 4.9.2.4 The Scripts Behind This Testing
+#### 4.9.3.4 The Scripts Behind This Testing
 
 Five scripts in [`test/scripts/`](test/scripts/) support this process end to end from building the hard layouts, through verifying our own seat-numbering convention, to planning the field changeovers for competition day. Details of these scripts are in [`test/README.md`](test/README.md).
 
-#### 4.9.2.5 Limits of Our Measurements
+#### 4.9.3.5 Limits of Our Measurements
 
 - **We logged incidents, not counts, from Phase 2 onward.** The Phase 1 metric of pillar touches was not meaningful for us. In Phase 2 even a single touch meant the test case failed and needed correction. So we recorded where the miss happened and did not keep count of pillars hit per round.  
 - **We stopped recording run times after Phase 2\.** Once the speed was fixed it was no longer the variable under test, and accuracy became the target.
 
-#### 4.9.2.6 Surprise Rule Testing
+#### 4.9.3.6 Surprise Rule Testing
 
 We enhanced our testing scripts to include a new notation for different height pillars and automated the layouts to have setting for some of the pillars to be tall or short, so that we could test as many scenarios as possible. We chose to represent these new surprise pillars as shaded red or shaded green. A shaded red means it's a red pillar with short or tall height, we also called it an odd-height pillar in our test data. The robot needs to navigate the short or tall pillar as it would if the pillar color were flipped.
 
@@ -1525,12 +1605,36 @@ Detailed run logs with annotated videos and logs are available in [test/run_logs
 
 ## 4.10 Performance Optimizations
 
+### 4.10.1 Design Choices for Performance
+
 These design choices keep the loop running at 50+ fps on a Raspberry Pi 5:
 - **Operate on cropped frame:** Crop the frame before performing BGR to HSV conversion. This saves 30% of conversion cost, and the stripped-out top/bottom rows are irrelevant for robot navigation.
 - **Skip processing empty masks:** Check if a mask is empty using `countNonZero` before finding contours. Most color masks are empty, saving significant time if processing is skipped.
 - **Process a smaller frame:** Process a 640x360px image instead of 2304x1296 (10 times fewer pixels to process).
 - **Multiprocessing:** Utilize all 4 cores on the RPi 5 to reduce workload by having one core process black masks while another handles color masks.
 - **Update servo angle only if changed:** Check if the servo angle has changed from the last frame; only command the servo to move if an actual change occurred.
+
+### 4.10.2 Performance Measurement and Improvements
+
+We found the top contributors to the main control loop to find which areas we could improve upon. Below is the summary of the data we collected from the logs:
+
+| Section | Avg p50 | Percentage | Worst |
+| :---- | :---- | :---- | :---- |
+| Main control loop | 8.57 ms | 100% | 22.71 ms |
+| Image processing | 7.52 ms | 88% | 18.92 ms |
+| Decision making | 0.32 ms | 4% | 9.95 ms |
+| Misc (turn counting, actuation, etc) | 0.73 ms | 8% | 7.10 ms |
+
+Vision is the top contributor which we worked to optimize upon.  
+Below graph shows the improvements in control loop latency for obstacle challenge over multiple months.   
+<img src="docs/diagrams/software/PerformanceGraph.png" alt="Performance Graph" width="500">
+
+Notes:
+
+- We didn’t log latency for all runs, so this is a limited dataset as compared to the dataset for 1229 test runs at [Section 4.9.2 ](#492-obstacle-challenge-performance-testing)
+- The 26th Aug \- 3rd Oct gap is due to our exams\!  
+
+**Summary:** As we neared the competition we reduced our latency by 30%
 
 ---
 
@@ -1556,6 +1660,25 @@ Some sample run logs from 23rd Nov test run are at [test/run_logs](test/run_logs
 These detailed logs and annotated videos help us to do the post-run analysis to fix the issue observed in the prior run.
 
 ---
+
+## 4.12 MATLAB Simulation (MathWorks Modeling Award)
+
+The Matlab code and journal is in the [matlab folder](matlab/) of this repository. Below is a sneak peek of our Matlab simulation, which models our robot's vision **method** (HSV block detection) and current navigation **architecture** (gyro-PD heading lock + rule-based pillar passing) against a simulated camera — see the [matlab README's Perception section](matlab/README.md#perception-vision-pipeline-kept-in-sync) for exactly what is and isn't a literal port of `src/obstacle_challenge/`.
+
+[![Simulation demo](/matlab/simulation_preview.webp)](/matlab/simulation_demo.mp4)
+
+*The simulator on two officially randomized layouts, with the control analysis
+saved after each run. Click the preview for the full video (29 s).*
+
+**MathWorks Modeling Award entry: where to look**
+
+- Full report: [matlab/README.md](matlab/README.md), with a [rubric guide](matlab/README.md#rubric-guide) and an [evidence table](matlab/README.md#evidence-at-a-glance) at the top
+- All MATLAB code: [matlab/obstacle_challenge/](matlab/obstacle_challenge/); start with [`run.m`](matlab/obstacle_challenge/run.m) (interactive simulator) and [`evaluate.m`](matlab/obstacle_challenge/evaluate.m) (batch test on official randomized layouts)
+- Stateflow model of the navigation state machine: [matlab/stateflow/](matlab/stateflow/) (14/14 transition checks pass; [details](matlab/README.md#stateflow-model-of-the-state-machine))
+- Products used: MATLAB, Image Processing Toolbox, Simulink and Stateflow ([why](matlab/README.md#why-matlab-and-which-products))
+
+---
+
 
 # 5 Systems Thinking and Engineering Decisions
 
@@ -1587,6 +1710,16 @@ This system diagram illustrates how power, data, and mechanical dependencies act
 
 A few constraints don't belong to any single subsystem. They impact the robot's design across subsystems.
 
+| Constraint | What it impacts | Reasoning | Section Reference |
+| --- | --- | --- | --- |
+| **No-Differential-Drive Rule** | Mobility, Power | Mandates a front-steering vehicle where parallel-parking turning radii ($R = L / \sin\theta$) require minimizing chassis length and width by tightly packing drivetrain, steering, power, and PCB layouts. | [Section 5.2.1](https://www.google.com/search?q=%23521-the-no-differential-drive-rule) |
+| **Vehicle Weight Distribution** | Mobility, Power | Since maximum acceleration ($a_{\max} = \mu W_d g$) is mass-independent, keeping total mass low (806 g) and concentrating weight over the rear drive axle maximizes traction while reducing motor and battery requirements. | [Section 5.2.2](https://www.google.com/search?q=%23522-vehicle-weight-distribution) |
+| **Power Budget** | Software, Mobility | Restricts object detection to CPU-based algorithms on the RPi 5 rather than an AI HAT, avoiding heavier batteries that would reduce robot speed. | [Section 5.2.3](https://www.google.com/search?q=%23523-power-budget) |
+| **Control Loop Timing** | Software Architecture, Power & Sensor Architecture, Mobility | Requires a multi-threaded Sense–Think–Act loop across the RPi 5's quad-core CPU, paired with a high-FPS camera, fast-sampling sensors, and a quick-response steering servo to avoid obstacles in real time. | [Section 5.2.4](https://www.google.com/search?q=%23524-control-loop-timing) |
+| **Surprise Rule Readiness** | Software Architecture, Sensor Architecture | Modularizes the 800+ line control loop, centralizes speed in a global config, and adds left/right ToF sensors for rapid adaptation to competition surprise rules. | [Section 5.2.5](https://www.google.com/search?q=%23525-surprise-rule-readiness-constraints) |
+| **Processing Time** | Software | Optimizes frame processing to 17.4 ms to keep pace with the 56 fps (17 ms/frame) camera stream for responsive driving. | [Section 5.2.6](https://www.google.com/search?q=%23526-processing-time-constraint) |
+| **Sensor Selection** | Sensor Architecture, Mobility (Parking) | Requires distance sensors accurate down to 1–2 cm so they can sit recessed inside the chassis without losing short-range parking accuracy. | [Section 5.2.7](https://www.google.com/search?q=%23527-sensor-selection-constraint) |
+
 ### 5.2.1 The No-Differential-Drive Rule
 
 WRO's rule against a differential-drive robot is the constraint for multiple aspects:
@@ -1596,7 +1729,7 @@ Mobility: It pushed us towards a front-steering vehicle. For a front steering ve
 Power: The power and PCB components also need to be tightly packed to fit this compact sized robot.
 
 ### 5.2.2 Vehicle Weight Distribution
-
+The traction requirements guide us how to distribute weight (806 g) across the chassis.
 <table>
   <tr>
     <td valign="top" width="50%" style="padding-right: 15px;">
@@ -1649,11 +1782,19 @@ Mobility: The servo motor needs fast reaction time so that it can quickly act on
 - We also made speed a global config so that we can easily adjust our robot speed with a single config. [Link to GitHub](https://github.com/Devansh-awat/greenbotics-2026/blob/db2b09ddc2027b6339b1da074000733b988c35a6/src/open_challenge/config.py#L6)
 - Added left and right ToF sensors which could be used in case the need arises in the surprise rule announced during the competition event. 
 
+### 5.2.6 Processing time constraint
+
+Our camera streams video at 56 fps giving a frame every 17 ms. For the best possible driving with such a camera, our processing time needs to be equal to or faster than 17 ms. We optimized our processing time per frame to 17.4 ms. Refer [Section 4.10.2](#4102-performance-measurement-and-improvements) for optimization & measurement details.
+
+### 5.2.7 Sensor selection constraint
+
+The robot parking needs short distance accuracy for accurate parking. Hence the distance sensor should be able to measure upto 1-2 cm which is the max the sensor can be recessed inside the Robot Chassis. This criteria was used to select distance sensor in [Section 3.7.3](#373-distance-sensor).
+
 ---
 
-## 5.3 Cross-Subsystem Decision Case Studies
+## 5.3 Cross-Subsystem Trade-Offs
 
-These are decisions that cannot be fully explained from inside a single subsystem document. Each decision only makes sense once you look at what two or three subsystems are impacted at the same time.
+These are trade offs that cannot be fully explained from inside a single subsystem document. Each trade off only makes sense once you look at what two or three subsystems are impacted at the same time.
 
 ### 5.3.1 One Raspberry Pi 5 Instead of a Dual-Controller Architecture
 
@@ -1686,6 +1827,9 @@ Using the RPi 5's RP1 controller answers all three at once: it counts every enco
 | 40% | 0 | 51 |
 | 70% | 3-4 | 59 |
 | **50%** | **0** | **45** |
+
+### 5.3.3 Camera exposure
+Using auto exposure gives less noisy video, but it causes motion blur. Hence we choose fixed exposure tuned to the competition lighting conditions to avoid motion blur.
 
 ---
 
@@ -2092,24 +2236,6 @@ The Engineering Journal is a printer friendly PDF export of the soft copy versio
 Summary of our documentation is available in [Presentation PDF](docs/Engineering_Journal/Greenbotics_Presentation.pdf).
 
 ---
-
-## 6.7 MATLAB Simulation (MathWorks Modeling Award)
-
-The Matlab code and journal is in the [matlab folder](matlab/) of this repository. Below is a sneak peek of our Matlab simulation, which models our robot's vision **method** (HSV block detection) and current navigation **architecture** (gyro-PD heading lock + rule-based pillar passing) against a simulated camera — see the [matlab README's Perception section](matlab/README.md#perception-vision-pipeline-kept-in-sync) for exactly what is and isn't a literal port of `src/obstacle_challenge/`.
-
-[![Simulation demo](/matlab/simulation_preview.webp)](/matlab/simulation_demo.mp4)
-
-*The simulator on two officially randomized layouts, with the control analysis
-saved after each run. Click the preview for the full video (29 s).*
-
-**MathWorks Modeling Award entry: where to look**
-
-- Full report: [matlab/README.md](matlab/README.md), with a [rubric guide](matlab/README.md#rubric-guide) and an [evidence table](matlab/README.md#evidence-at-a-glance) at the top
-- All MATLAB code: [matlab/obstacle_challenge/](matlab/obstacle_challenge/); start with [`run.m`](matlab/obstacle_challenge/run.m) (interactive simulator) and [`evaluate.m`](matlab/obstacle_challenge/evaluate.m) (batch test on official randomized layouts)
-- Stateflow model of the navigation state machine: [matlab/stateflow/](matlab/stateflow/) (14/14 transition checks pass; [details](matlab/README.md#stateflow-model-of-the-state-machine))
-- Products used: MATLAB, Image Processing Toolbox, Simulink and Stateflow ([why](matlab/README.md#why-matlab-and-which-products))
-
----
 # 7 Further Improvements
 
 In the days leading upto the competition, we are still working on few things listed below:
@@ -2120,3 +2246,4 @@ In the days leading upto the competition, we are still working on few things lis
 
 Future Improvements:
 - We could have used LIDAR in our robot as that gives us the power to create a map. The map feature would have been really helpful in minimzing the time in second and third laps as the obstacle course is already known to the robot. We can consider this in our future work on autonomous cars.
+- We would like to design our robot to look like a racing car!
