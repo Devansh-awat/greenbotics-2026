@@ -1425,7 +1425,7 @@ Notes:
 
 - The 26th Aug \- 3rd Oct gap is due to our exams\!
 
-Summary: As we neared the competition we reduced our lap time by 33%.
+**Summary:** As we neared the competition we reduced our lap time by 33%.
 
 - We ran a total of 1229 runs from March till Nov with 40% of the runs in Nov  
 - The improvement in early Nov is due to improved parking logic which directly attempts parking as it completes the last lap.  
@@ -1627,7 +1627,7 @@ We found the top contributors to the main control loop to find which areas we co
 
 Vision is the top contributor which we worked to optimize upon.  
 Below graph shows the improvements in control loop latency for obstacle challenge over multiple months.   
-<img src="docs/diagrams/software/PerformanceGraph.png" alt="Performance Graph" width="500">
+<img src="docs/diagrams/software/PerformanceGraph.png" alt="Performance Graph" width="800">
 
 Notes:
 
