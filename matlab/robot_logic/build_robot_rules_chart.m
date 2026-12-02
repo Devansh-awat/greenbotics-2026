@@ -194,8 +194,9 @@ function save_timeline_plot(here, runName, R, rule_chart, turns_chart, isHold)
 f = figure('Visible', 'off', 'Position', [100 100 1100 420]);
 names = rule_names();
 subplot(2,1,1); hold_on = isHold;
-h = stairs(R.rule, 'Color', [0.2 0.2 0.2], 'LineWidth', 2.5); hold on;
-h(2) = stairs(rule_chart, 'Color', [0.1 0.6 0.9], 'LineWidth', 1.2);
+h = gobjects(0);
+h(end+1) = stairs(R.rule, 'Color', [0.2 0.2 0.2], 'LineWidth', 2.5); hold on;
+h(end+1) = stairs(rule_chart, 'Color', [0.1 0.6 0.9], 'LineWidth', 1.2);
 lab = {'robot (logged)', 'Stateflow chart'};
 if any(hold_on)
     h(end+1) = plot(find(hold_on), R.rule(hold_on), '.', 'Color', [0.9 0.5 0.1], 'MarkerSize', 8);
