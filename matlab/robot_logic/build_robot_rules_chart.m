@@ -65,49 +65,43 @@ hist = addState(ch, sprintf(['HISTORY\n' ...
     'close_ok = double(close_code > 0 && (close_code < 3 || t > MAGENTA_AFTER_S));']), ...
     [30 30 520 110]);
 turnsS = addState(ch, 'TURNS', [30 180 520 230]);
-rules  = addState(ch, 'RULES', [600 30 700 560]);
+rules  = addState(ch, 'RULES', [600 30 700 540]);
 setOrder(hist, 1); setOrder(turnsS, 2); setOrder(rules, 3);
 
 % TURNS: count_turns
 cnt = addState(turnsS, 'COUNTING', [70 250 150 70]);
 cool = addState(turnsS, 'COOLDOWN', [340 250 150 70]);
 addDefault(turnsS, cnt);
-addTrans(turnsS, cnt, cool, '[o0 == 0 && o1 + o2 == 2]{turns = turns + 1;}', [], 2, 10, [150 215]);
-addTrans(turnsS, cool, cnt, sprintf('[after(%d, tick)]', P.COOLDOWN_REC), [], 8, 4, [190 345]);
+addTrans(turnsS, cnt, cool, '[o0 == 0 && o1 + o2 == 2]{turns = turns + 1;}', [], 2, 10, [150 222]);
+addTrans(turnsS, cool, cnt, sprintf('[after(%d, tick)]', P.COOLDOWN_REC), [], 8, 4, [235 335]);
 
-% RULES: first rule that answers wins
-cl = addState(rules, sprintf('CLOSE\nen, du: rule_id = 3 + close_code;'), [660 110 250 80]);
-rd = addState(rules, sprintf('RED\nen: rule_id = 2;'),   [1010 110 230 80]);
-gr = addState(rules, sprintf('GREEN\nen: rule_id = 3;'), [1010 440 230 80]);
-wl = addState(rules, sprintf('WALL\nen: rule_id = 1;'),  [660 440 250 80]);
+% RULES: decided afresh on every frame, as in rules.py decide(): each state
+% leaves through the junction J every frame, and J picks the first rule that
+% answers (close pillar > red > green > wall).
+cl = addState(rules, sprintf('CLOSE\nen: rule_id = 3 + close_code;'), [650  70 250 80]);
+rd = addState(rules, sprintf('RED\nen: rule_id = 2;'),                     [650 200 250 80]);
+gr = addState(rules, sprintf('GREEN\nen: rule_id = 3;'),                   [650 330 250 80]);
+wl = addState(rules, sprintf('WALL\nen: rule_id = 1;'),                    [650 460 250 80]);
 
-guard.cl = '[close_ok]';
-guard.rd = '[~close_ok && target == 1]';
-guard.gr = '[~close_ok && target == 2]';
-guard.wl = '[~close_ok && target == 0]';
-
-% Default path through a junction, so the very first frame is decided too.
 j = Stateflow.Junction(rules);
-j.Position.Center = [950 300];
+j.Position.Center = [1150 305];
 j.Position.Radius = 7;
 d0 = Stateflow.Transition(rules);
 d0.Destination = j;
-d0.SourceEndpoint = [950 260];
-try, d0.Midpoint = [950 280]; catch, d0.MidPoint = [950 280]; end
-addTrans(rules, j, cl, guard.cl, 1);
-addTrans(rules, j, rd, guard.rd, 2);
-addTrans(rules, j, gr, guard.gr, 3);
-addTrans(rules, j, wl, '', 4);
+d0.SourceEndpoint = [1150 250];
+try, d0.Midpoint = [1150 275]; catch, d0.MidPoint = [1150 275]; end
 
 S = {cl, rd, gr, wl};
-G = {guard.cl, guard.rd, guard.gr, guard.wl};
+G = {'[close_ok]', '[target == 1]', '[target == 2]', ''};
 for a = 1:4
-    o = 0;
-    for b = 1:4
-        if a == b, continue; end
-        o = o + 1;
-        addTrans(rules, S{a}, S{b}, G{b}, o);
-    end
+    p = S{a}.Position;
+    % back to J on every frame (upper right of the state)
+    t = Stateflow.Transition(rules);
+    t.Source = S{a}; t.Destination = j; t.SourceOClock = 2;
+    % J -> state, in priority order (lower right of the state)
+    t2 = addTrans(rules, j, S{a}, G{a}, a);
+    t2.DestinationOClock = 4;
+    lp = t2.LabelPosition; lp(1:2) = [p(1) + p(3) + 25, p(2) + p(4) - 18]; t2.LabelPosition = lp;
 end
 
 %% ── Ports and solver: one model step per recorded frame ─────────────────
@@ -200,15 +194,21 @@ function save_timeline_plot(here, runName, R, rule_chart, turns_chart, isHold)
 f = figure('Visible', 'off', 'Position', [100 100 1100 420]);
 names = rule_names();
 subplot(2,1,1); hold_on = isHold;
-stairs(R.rule, 'Color', [0.2 0.2 0.2], 'LineWidth', 2.5); hold on;
-stairs(rule_chart, 'Color', [0.1 0.6 0.9], 'LineWidth', 1.2);
-plot(find(hold_on), R.rule(hold_on), '.', 'Color', [0.9 0.5 0.1], 'MarkerSize', 8);
+h = stairs(R.rule, 'Color', [0.2 0.2 0.2], 'LineWidth', 2.5); hold on;
+h(2) = stairs(rule_chart, 'Color', [0.1 0.6 0.9], 'LineWidth', 1.2);
+lab = {'robot (logged)', 'Stateflow chart'};
+if any(hold_on)
+    h(end+1) = plot(find(hold_on), R.rule(hold_on), '.', 'Color', [0.9 0.5 0.1], 'MarkerSize', 8);
+    lab{end+1} = 'surprise-rule hold (not modelled)';
+end
 bad = find(rule_chart ~= R.rule & ~hold_on);
-plot(bad, R.rule(bad), 'rx', 'MarkerSize', 7, 'LineWidth', 1.2);
+if ~isempty(bad)
+    h(end+1) = plot(bad, R.rule(bad), 'rx', 'MarkerSize', 7, 'LineWidth', 1.2);
+    lab{end+1} = 'different';
+end
 used = unique([R.rule; rule_chart]);
 set(gca, 'YTick', used, 'YTickLabel', names(used+1)); ylim([min(used)-0.5, max(used)+0.5]);
-legend({'robot (logged)', 'Stateflow chart', 'surprise-rule hold (not modelled)', 'different'}, ...
-    'Location', 'eastoutside');
+legend(h, lab, 'Location', 'eastoutside');
 title(sprintf('Run %s: rule chosen on each recorded frame', runName), 'Interpreter', 'none');
 subplot(2,1,2);
 stairs(R.turns, 'Color', [0.2 0.2 0.2], 'LineWidth', 2.5); hold on;
