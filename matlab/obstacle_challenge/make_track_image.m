@@ -1,4 +1,8 @@
 function img = make_track_image(W, H)
+% make_track_image  Plain W x H grey background with a ring-shaped track,
+%   used by sim_setup.m only when the official mat image (mat.png) cannot
+%   be found. It is a picture for the map display; the simulation geometry
+%   always comes from sim_setup's field dimensions, not from this image.
 img = uint8(200 * ones(H, W, 3));
 cx = W/2;  cy = H/2;
 [xx, yy] = meshgrid(1:W, 1:H);

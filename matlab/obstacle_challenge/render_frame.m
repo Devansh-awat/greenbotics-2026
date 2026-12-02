@@ -65,12 +65,17 @@ for k = 1:numel(obstacles)
     dist = sqrt(dx^2 + dy^2);
     if dist > range_px || dist < 8, continue; end
 
+    % Bearing of the pillar relative to the heading (positive = robot's
+    % right); skip pillars outside the camera's horizontal field of view.
     ang_rel = atan2(sin(atan2(dy,dx) - rtheta), cos(atan2(dy,dx) - rtheta));
     if abs(ang_rel) > fov_rad/2, continue; end
 
+    % Image column from the bearing (linear in angle across the FOV).
     norm_x = ang_rel / (fov_rad/2);
     pcx    = round((norm_x + 1)/2 * FW);
 
+    % Size grows as the pillar gets closer; drawn standing on the bottom
+    % edge of the frame, portrait-shaped, with a lighter top cap.
     prox = (range_px - dist) / range_px;
     pw   = max(18, round(160 * prox));
     ph   = max(40, round(pw * 2.4));

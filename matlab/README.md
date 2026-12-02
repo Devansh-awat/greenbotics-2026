@@ -37,7 +37,7 @@ report:
 | Problem context and strategy (5) | [Problem Statement](#problem-statement), [Project Objectives](#project-objectives), [Why MATLAB, and Which Products](#why-matlab-and-which-products) |
 | Innovation and modeling (5) | [Simulation Architecture](#simulation-architecture), [Perception](#perception-vision-pipeline-kept-in-sync), [Navigation and State Machine](#navigation-and-state-machine), [Stateflow Model](#stateflow-model-of-the-state-machine), [Stateflow model of the robot](#stateflow-model-of-the-robots-own-decision-logic-checked-against-real-runs), [Official WRO Randomization](#official-wro-randomization), [Full Mission](#full-mission-parking-and-both-directions), [Power Budget](#power-budget-prediction--measurement--verification) |
 | Test and verification (5) | [Stateflow vs robot logs](#stateflow-model-of-the-robots-own-decision-logic-checked-against-real-runs), [Validation Results](#validation-results), [Sim vs Real](#sim-vs-real-our-field-layouts-in-the-simulator), [Engineering Iterations](#engineering-iterations), [Closing the Loop](#closing-the-loop-simulation-tuned-parameters), [Control Analysis](#control-analysis-inside-the-steering-loops), [Sim-to-Real](#sim-to-real-what-the-timing-does-and-doesnt-validate), [Deployment](#deployment-what-actually-reached-the-robot) |
-| Code quality and readability (3) | [Simulation Architecture](#simulation-architecture) (module table), [How to Run](#how-to-run), code in [`obstacle_challenge/`](obstacle_challenge/) |
+| Code quality and readability (3) | [Simulation Architecture](#simulation-architecture) (module table), [How to Run](#how-to-run) (one-command `run_all_checks`), code in [`obstacle_challenge/`](obstacle_challenge/) |
 | Report quality and product feedback (2) | [Lessons Learned and Product Feedback](#lessons-learned-and-product-feedback), [Known Limitations](#known-limitations), [Conclusion](#conclusion) |
 
 | Required README content (2026) | Where to find it |
@@ -817,9 +817,22 @@ sweep_kp         % steering-gain sweep (~2 min)
 power_budget     % electrical checks
 test_headless    % 5-second smoke test
 
+compare_real_layouts([], 'gyro', 'results/sim_vs_real_gyro.csv')  % sim on our 32 field layouts
+
 cd ../stateflow
 build_state_machine  % builds the Stateflow model and runs its 14 checks (needs Simulink + Stateflow)
+
+cd ../robot_logic
+build_robot_rules_chart  % Stateflow chart of the robot's logic, replayed on 3 real runs
+
+cd ../motor_model
+fit_motor_feedforward    % motor feed-forward vs real run data
+
+cd ..
+run_all_checks           % re-runs the checks above and prints PASS / FAIL against the numbers in this README
 ```
+
+Older files that the current simulator no longer uses are in [`archive/`](archive/).
 
 ## Known Limitations
 

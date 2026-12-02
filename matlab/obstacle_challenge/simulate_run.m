@@ -4,7 +4,9 @@ function log = simulate_run(obstacles, P, CFG)
 %   Used by evaluate.m for batch testing over many randomized layouts.
 
 S = init_run_state(P);
-N = P.n_steps;
+N = P.n_steps;          % upper limit: total_time / dt
+
+% Preallocate the log: one column per 30 Hz step.
 
 log.t      = zeros(1,N);
 log.x      = zeros(1,N);
@@ -19,6 +21,8 @@ log.d_wall = zeros(1,N);
 
 last = N;
 for step = 1:N
+    % Same step function as the interactive simulator (run.m): camera,
+    % decision, physics, contact checks.
     S = control_step(S, obstacles, step, P, CFG);
 
     log.t(step)      = step * P.dt;
@@ -38,12 +42,13 @@ for step = 1:N
     end
 end
 
-% Trim to actual length
+% Trim to actual length (the run usually ends early, when parked)
 f = fieldnames(log);
 for i = 1:numel(f)
     log.(f{i}) = log.(f{i})(1:last);
 end
 
+% Summary used by evaluate.m and compare_real_layouts.m
 log.mission_complete = S.mission_complete;
 log.laps_done        = S.laps_done;
 log.lap_times        = S.lap_times;

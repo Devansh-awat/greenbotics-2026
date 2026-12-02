@@ -1,4 +1,6 @@
 % test_headless — quick validation of the shared control loop (no graphics)
+%   One randomized layout (rng seed 7), one full mission, one result line.
+%   Use it as a smoke test after changing control_step.m or sim_setup.m.
 addpath(fileparts(mfilename('fullpath')));
 [P, CFG, ~] = sim_setup();
 P.verbose = false;
