@@ -1,0 +1,5 @@
+samples 252, runs 33, fit 135, held out 117
+fitted duty = 9.78 + 0.1294 * rpm
+held-out RMSE: fitted 2.87, robot feed-forward 9.26 (bias -8.86) % duty
+at 300 rpm: fitted 48.6 %, robot feed-forward 57.5 %
+rpm 5th-95th percentile: 215 to 311

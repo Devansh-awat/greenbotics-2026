@@ -5,6 +5,28 @@
 *The simulator on two officially randomized layouts, with the control analysis
 saved after each run. Click the preview for the full video (29 s).*
 
+## Summary for Judges
+
+- **What:** a closed-loop MATLAB simulation of our Obstacle Challenge robot
+  (official WRO randomization, both directions, parking), two Stateflow charts,
+  and checks of the models against data our real robot recorded.
+- **Products:** MATLAB, Image Processing Toolbox, Simulink, Stateflow
+  ([why each one](#why-matlab-and-which-products)).
+- **Headline results:**
+
+| Result | Evidence |
+|---|---|
+| Stateflow chart of the **robot's own decision logic** matches the rule the robot chose on **99.4%** of 1,936 frames from 3 real runs, and its turn count on 99.2% (12/12 every run) | Real robot logs ([details](#stateflow-model-of-the-robots-own-decision-logic-checked-against-real-runs)) |
+| Simulator on the **32 layouts we tested on the field**: 61/64 complete vs 58/64 for the real robot, and it misses all 6 real failures, mostly parking-marker hits. This is the gap we work on next | Run sheets ([details](#sim-vs-real-our-field-layouts-in-the-simulator)) |
+| Drive-motor feed-forward from August is **about 9 percentage points of duty too high** for the 23 Nov runs (held-out RMSE 9.3 vs 2.9 for a refit) | Real robot logs ([details](#drive-motor-feed-forward-vs-real-run-data)) |
+| 29/30 complete missions on a held-out set of official random layouts | Simulated ([details](#validation-results)) |
+| Power model within 10% of multimeter readings | Measured ([details](#power-budget-prediction--measurement--verification)) |
+
+- **Run it:** `obstacle_challenge/run.m` (interactive), `evaluate(30, 2026, 'gyro')`
+  (batch), `robot_logic/build_robot_rules_chart` (Stateflow vs robot logs),
+  `obstacle_challenge/compare_real_layouts` (sim vs field results),
+  `motor_model/fit_motor_feedforward` (motor check).
+
 ## Rubric Guide
 
 Where each part of the MathWorks Modeling Award 2026 rubric is answered in this
@@ -56,6 +78,7 @@ Every number in this report, and what kind of evidence it is:
 | Simulated cruise speed | 0.18 m/s nominal | Assumption, chosen for controller stability | [Sim-to-Real](#sim-to-real-what-the-timing-does-and-doesnt-validate) |
 
 ## Table of Contents
+- [Summary for Judges](#summary-for-judges)
 - [Rubric Guide](#rubric-guide)
 - [Evidence at a Glance](#evidence-at-a-glance)
 - [Problem Statement](#problem-statement)
@@ -71,6 +94,7 @@ Every number in this report, and what kind of evidence it is:
 - [Validation Results](#validation-results)
 - [Sim vs Real: Our Field Layouts in the Simulator](#sim-vs-real-our-field-layouts-in-the-simulator)
 - [Power Budget: Prediction → Measurement → Verification](#power-budget-prediction--measurement--verification)
+- [Drive Motor Feed-Forward vs Real Run Data](#drive-motor-feed-forward-vs-real-run-data)
 - [Closing the Loop: Simulation-Tuned Parameters](#closing-the-loop-simulation-tuned-parameters)
 - [Control Analysis: Inside the Steering Loops](#control-analysis-inside-the-steering-loops)
 - [Why MATLAB, and Which Products](#why-matlab-and-which-products)
@@ -527,6 +551,36 @@ results: [`results/sim_vs_real_gyro.csv`](obstacle_challenge/results/sim_vs_real
 
 ![Power budget](https://github.com/Devansh-awat/greenbotics-2026/blob/main/matlab/power_budget.png?raw=true)
 
+### Drive Motor Feed-Forward vs Real Run Data
+
+The drive motor holds its target speed with a PI loop on the duty cycle
+(`src/motors/motor.py`). When the wheel breaks free, the loop's integrator is
+reseeded with a feed-forward guess of the duty needed to hold that speed,
+`duty = 14.0 + 0.145 * rpm`, calibrated on 5 Aug. Every ~1.5 s in a run the
+robot logs the target, the measured rpm and the duty the driver really got, so
+we checked that guess against the 33 runs of 23 Nov
+([`fit_motor_feedforward.m`](motor_model/fit_motor_feedforward.m)).
+
+We kept the samples where the wheel was moving forward within 15 rpm of its
+target (252 samples), fitted a line on the odd-numbered runs and tested on the
+even-numbered ones.
+
+| Held-out runs (117 samples) | RMSE | Mean error |
+|---|---|---|
+| Refit on 23 Nov data: `duty = 9.8 + 0.129 * rpm` | 2.9 % duty | |
+| Robot's feed-forward (5 Aug) | 9.3 % duty | robot guesses 8.9 % too high |
+
+![Motor feed-forward check](motor_model/motor_feedforward.png)
+
+At 300 rpm, our usual straight speed, the motor needed about 48.6 % duty
+where the feed-forward assumes 57.5 %. The PI loop corrects this within a few
+steps, so it does not stop the robot, but each break-free starts with too much
+duty. Two cautions: the samples only cover 215–311 rpm, so the fitted intercept
+is not reliable at low speed, and battery voltage is not logged, so a fuller
+battery on 23 Nov could explain part of the difference. Next step: log battery
+voltage, re-check at the venue, and update `_RPM_FF_STATIC` / `_RPM_FF_GAIN`
+only if the difference holds.
+
 ## Closing the Loop: Simulation-Tuned Parameters
 
 `sweep_kp.m` swept our camera steering gain across the **same six randomized
@@ -728,6 +782,24 @@ comment was last touched, or when a simple value extraction disagrees. That
 is exactly the manual, side-by-side audit this re-sync required, and it is a
 generally useful check for any project that keeps a MATLAB model in sync
 with a non-MATLAB system of record.
+
+More feedback from building the Stateflow charts in this report:
+
+- **Building charts from a script.** We build both charts with the Stateflow
+  API so they can be rebuilt and reviewed in git. Layout is the hard part:
+  every state, label and arrow needs a hand-chosen position, and the
+  transition midpoint property is spelled differently in different releases
+  (`Midpoint` / `MidPoint`), so our helper tries both. An "auto-arrange" call
+  for script-built charts would save most of that code.
+- **Logical vs double data.** Assigning a comparison to a `double` chart
+  variable stops the build with "Unable to write a value of type logical into
+  a variable of type double". The fix is a `double(...)`, but the message
+  points at the parse step, not at the line. A quick-fix that offers the cast
+  would help.
+- **Replaying logs into a model.** Feeding a recorded run into the chart took
+  one inport per signal and a `[time, U]` matrix for `setExternalInput`. A
+  helper that maps the columns of a table (or a CSV log) straight to inports
+  by name would make "replay real robot data through a model" a one-liner.
 
 ## How to Run
 
