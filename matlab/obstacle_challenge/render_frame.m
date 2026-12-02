@@ -97,4 +97,9 @@ for k = 1:numel(obstacles)
     frame(cap, x1:x2, 2) = min(255, rgb(2) + 70);
     frame(cap, x1:x2, 3) = min(255, rgb(3) + 70);
 end
+
+% Optional camera degradation (off by default; see camera_noise.m)
+if isfield(CFG, 'cam_noise') && ~isempty(CFG.cam_noise)
+    frame = camera_noise(frame, CFG.cam_noise);
+end
 end

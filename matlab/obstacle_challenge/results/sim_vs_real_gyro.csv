@@ -1,0 +1,65 @@
+id,pillars,real_dir,sim_dir,real,sim,laps,park,barrier_touches,reverses,min_pillar_m,min_wall_m,sim_time_s,real_note
+C1,5G 6R 11R 13R 17R 18G 1G 3R,ACW,cw,fail,clean,3,full,0,0,0.140,0.127,200.9,ACW: hit left parking marker
+C1,5G 6R 11R 13R 17R 18G 1G 3R,CW,ccw,clean,clean,3,full,0,0,0.140,0.127,187.5,ACW: hit left parking marker
+C2,5G 6G 10G 12G 16R 18G 2R 3R,ACW,cw,contact,clean,4,full,0,0,0.140,0.127,222.0,ACW: hit inner wall in all three laps
+C2,5G 6G 10G 12G 16R 18G 2R 3R,CW,ccw,clean,clean,4,full,0,0,0.152,0.090,240.8,ACW: hit inner wall in all three laps
+C3,5G 7R 11R 12G 16G 18R,ACW,cw,clean,clean,3,full,0,0,0.140,0.127,173.2,CW: hit left parking marker while reversing
+C3,5G 7R 11R 12G 16G 18R,CW,ccw,fail,clean,3,full,0,0,0.192,0.127,163.3,CW: hit left parking marker while reversing
+C4,5G 7G 11R 13G 17R 20G 3R,ACW,cw,clean,clean,3,full,0,0,0.140,0.127,198.7,
+C4,5G 7G 11R 13G 17R 20G 3R,CW,ccw,clean,clean,3,full,0,0,0.179,0.126,190.6,
+C5,5R 6R 10G 13R 16G 19R 2G 3R,ACW,cw,clean,clean,3,full,0,0,0.173,0.128,203.8,
+C5,5R 6R 10G 13R 16G 19R 2G 3R,CW,ccw,clean,clean,3,full,0,0,0.140,0.127,187.4,
+C6,5R 6G 11R 12G 17R 18G 1R 3G,ACW,cw,fail,clean,3,full,0,0,0.140,0.090,244.5,ACW: hit right parking marker in two laps
+C6,5R 6G 11R 12G 17R 18G 1R 3G,CW,ccw,clean,clean,3,full,0,0,0.197,0.128,201.9,ACW: hit right parking marker in two laps
+C7,5R 7R 15R 20G,ACW,cw,contact,clean,3,full,0,0,0.190,0.126,182.8,ACW: partial impact
+C7,5R 7R 15R 20G,CW,ccw,clean,clean,3,full,0,0,0.188,0.127,149.4,ACW: partial impact
+C8,5R 7G 10G 13G 17R 18R 2G 3R,ACW,cw,contact,clean,3,full,0,0,0.179,0.128,192.1,ACW: hit left parking marker while parking; CW: hit green pillar at seat 13
+C8,5R 7G 10G 13G 17R 18R 2G 3R,CW,ccw,fail,clean,3,full,0,0,0.140,0.127,197.6,ACW: hit left parking marker while parking; CW: hit green pillar at seat 13
+C8a,5R 7R 10G 14G 19R 2R 3G,ACW,cw,clean,clean,3,full,0,0,0.173,0.126,190.9,
+C8a,5R 7R 10G 14G 19R 2R 3G,CW,ccw,clean,clean,3,full,0,0,0.152,0.090,211.4,
+C9,4R 2R 18R 16R 12R 10R 6G,ACW,cw,fail,clean,3,full,0,0,0.191,0.127,189.7,"ACW: hit green pillar at seat 16, then inner wall"
+C9,4R 2R 18R 16R 12R 10R 6G,CW,ccw,clean,clean,3,full,0,9,0.140,0.128,172.3,"ACW: hit green pillar at seat 16, then inner wall"
+C10,4R 2G 18G 16G 12R 10G 7R,ACW,cw,clean,clean,3,full,0,0,0.173,0.127,176.0,"CW: parking-marker contacts, knocked it down"
+C10,4R 2G 18G 16G 12R 10G 7R,CW,ccw,fail,clean,3,full,0,10,0.140,0.128,198.5,"CW: parking-marker contacts, knocked it down"
+C11,4R 2R 19G 17R 12G 11R 6G,ACW,cw,contact,clean,3,full,0,0,0.140,0.127,199.3,ACW: left parking marker hit
+C11,4R 2R 19G 17R 12G 11R 6G,CW,ccw,clean,clean,3,full,0,9,0.140,0.128,203.2,ACW: left parking marker hit
+C12,4R 1G 19G 16R 7G,ACW,cw,clean,clean,3,full,0,0,0.191,0.127,165.0,
+C12,4R 1G 19G 16R 7G,CW,ccw,clean,clean,3,full,0,10,0.140,0.127,190.4,
+C13,4G 2R 12R 6R,ACW,cw,clean,clean,3,full,0,9,0.140,0.128,188.0,
+C13,4G 2R 12R 6R,CW,ccw,clean,clean,3,full,0,0,0.191,0.127,147.1,
+C14,4G 2G 16R 7G,ACW,cw,clean,clean,3,full,0,9,0.140,0.128,166.6,
+C14,4G 2G 16R 7G,CW,ccw,clean,clean,3,full,0,0,0.191,0.127,165.1,
+C15,4G 1R 11R 13R 7G,ACW,cw,clean,clean,3,full,0,10,0.140,0.127,196.4,
+C15,4G 1R 11R 13R 7G,CW,ccw,clean,clean,3,full,0,0,0.179,0.127,161.9,
+C16,4G 1G 10G 13R 20G 18G,ACW,cw,clean,clean,3,full,0,10,0.140,0.127,174.1,
+C16,4G 1G 10G 13R 20G 18G,CW,ccw,clean,clean,3,full,0,0,0.191,0.127,174.9,
+C17,3R 2R 18R 16R 13G 10R 5R,ACW,cw,clean,clean,3,full,0,0,0.202,0.126,204.3,
+C17,3R 2R 18R 16R 13G 10R 5R,CW,ccw,clean,clean,4,full,0,0,0.152,0.090,196.5,
+C18,3R 1R 18R 16G 12G 10R 6G 5R,ACW,cw,clean,fail,3,none,0,27,0.140,0.201,260.0,
+C18,3R 1R 18R 16G 12G 10R 6G 5R,CW,ccw,clean,clean,3,full,0,0,0.140,0.127,183.1,
+C19,3R 2G 19G 15R 10R 6R 5G,ACW,cw,clean,clean,3,full,0,0,0.140,0.127,193.0,
+C19,3R 2G 19G 15R 10R 6R 5G,CW,ccw,clean,clean,3,full,0,0,0.140,0.127,182.6,
+C20,3R 1G 19G 17G 12R 10R 6G 5G,ACW,cw,clean,clean,3,full,0,0,0.140,0.090,208.2,
+C20,3R 1G 19G 17G 12R 10R 6G 5G,CW,ccw,clean,clean,3,full,0,0,0.140,0.127,209.1,
+C21,3G 2R 18R 17G 7G 5R,ACW,cw,clean,clean,3,full,0,0,0.198,0.126,178.9,
+C21,3G 2R 18R 17G 7G 5R,CW,ccw,clean,fail,3,none,0,0,0.185,0.090,260.0,
+C22,3G 1R 18R 14G 10R 7G 5R,ACW,cw,clean,clean,3,full,0,0,0.182,0.128,196.6,
+C22,3G 1R 18R 14G 10R 7G 5R,CW,ccw,clean,clean,3,full,0,0,0.174,0.126,191.4,
+C23,3G 2G 18R 15G 9R 5G,ACW,cw,clean,clean,3,full,0,0,0.140,0.127,180.1,
+C23,3G 2G 18R 15G 9R 5G,CW,ccw,clean,clean,3,full,0,0,0.179,0.128,190.8,
+C24,3G 1G 18R 16R 12R 10G 6G 5G,ACW,cw,clean,fail,3,none,0,0,0.180,0.090,260.0,
+C24,3G 1G 18R 16R 12R 10G 6G 5G,CW,ccw,clean,clean,3,full,0,0,0.173,0.128,193.3,
+M1,5G 7R 10R 15G 19R 1G 3R,ACW,cw,clean,clean,3,full,0,0,0.140,0.127,200.3,Phase 3
+M1,5G 7R 10R 15G 19R 1G 3R,CW,ccw,clean,clean,3,full,0,0,0.140,0.127,196.6,Phase 3
+M2,5G 7R 10G 15R 18R 1G 3R,ACW,cw,clean,clean,3,full,0,0,0.140,0.127,205.4,Phase 3
+M2,5G 7R 10G 15R 18R 1G 3R,CW,ccw,clean,clean,3,full,0,0,0.140,0.127,190.3,Phase 3
+M3,5R 7R 10G 15G 18R 2G 3G,ACW,cw,clean,clean,3,full,0,0,0.173,0.128,185.8,Phase 3
+M3,5R 7R 10G 15G 18R 2G 3G,CW,ccw,clean,clean,3,full,0,0,0.179,0.128,197.8,Phase 3
+M4,4G 2R 18R 16R 12G 10G 6R,ACW,cw,clean,clean,3,full,0,9,0.140,0.128,199.2,Phase 3
+M4,4G 2R 18R 16R 12G 10G 6R,CW,ccw,clean,clean,3,full,0,0,0.179,0.126,170.9,Phase 3
+M5,5G 6G 10G 12G 16R 18G 2R 3R,ACW,cw,clean,clean,4,full,0,0,0.140,0.127,222.0,Phase 3
+M5,5G 6G 10G 12G 16R 18G 2R 3R,CW,ccw,clean,clean,4,full,0,0,0.152,0.090,240.8,Phase 3
+M6,5R 6G 11R 12G 17R 18G 2R 3G,ACW,cw,clean,clean,3,full,0,0,0.140,0.090,240.9,Phase 3
+M6,5R 6G 11R 12G 17R 18G 2R 3G,CW,ccw,clean,clean,3,full,0,0,0.140,0.090,229.7,Phase 3
+M7,4R 2R 19G 17R 12G 11R 6G,ACW,cw,clean,clean,3,full,0,0,0.140,0.127,199.3,Phase 3
+M7,4R 2R 19G 17R 12G 11R 6G,CW,ccw,clean,clean,3,full,0,9,0.140,0.128,203.2,Phase 3

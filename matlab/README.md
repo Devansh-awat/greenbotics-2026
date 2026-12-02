@@ -14,7 +14,7 @@ report:
 |---|---|
 | Problem context and strategy (5) | [Problem Statement](#problem-statement), [Project Objectives](#project-objectives), [Why MATLAB, and Which Products](#why-matlab-and-which-products) |
 | Innovation and modeling (5) | [Simulation Architecture](#simulation-architecture), [Perception](#perception-vision-pipeline-kept-in-sync), [Navigation and State Machine](#navigation-and-state-machine), [Stateflow Model](#stateflow-model-of-the-state-machine), [Official WRO Randomization](#official-wro-randomization), [Full Mission](#full-mission-parking-and-both-directions), [Power Budget](#power-budget-prediction--measurement--verification) |
-| Test and verification (5) | [Validation Results](#validation-results), [Engineering Iterations](#engineering-iterations), [Closing the Loop](#closing-the-loop-simulation-tuned-parameters), [Control Analysis](#control-analysis-inside-the-steering-loops), [Sim-to-Real](#sim-to-real-what-the-timing-does-and-doesnt-validate), [Deployment](#deployment-what-actually-reached-the-robot) |
+| Test and verification (5) | [Validation Results](#validation-results), [Sim vs Real](#sim-vs-real-our-field-layouts-in-the-simulator), [Engineering Iterations](#engineering-iterations), [Closing the Loop](#closing-the-loop-simulation-tuned-parameters), [Control Analysis](#control-analysis-inside-the-steering-loops), [Sim-to-Real](#sim-to-real-what-the-timing-does-and-doesnt-validate), [Deployment](#deployment-what-actually-reached-the-robot) |
 | Code quality and readability (3) | [Simulation Architecture](#simulation-architecture) (module table), [How to Run](#how-to-run), code in [`obstacle_challenge/`](obstacle_challenge/) |
 | Report quality and product feedback (2) | [Lessons Learned and Product Feedback](#lessons-learned-and-product-feedback), [Known Limitations](#known-limitations), [Conclusion](#conclusion) |
 
@@ -23,7 +23,7 @@ report:
 | 1. Brief introduction to the problem | [Problem Statement](#problem-statement) |
 | 2. The solution and how MATLAB was used | [Simulation Architecture](#simulation-architecture), [Why MATLAB, and Which Products](#why-matlab-and-which-products) |
 | 3. Link to the model and relevant files | All MATLAB code: [`obstacle_challenge/`](obstacle_challenge/); entry point [`run.m`](obstacle_challenge/run.m); batch test [`evaluate.m`](obstacle_challenge/evaluate.m). Simulink/Stateflow model: [`stateflow/greenbotics_state_machine.slx`](stateflow/greenbotics_state_machine.slx), built and tested by [`build_state_machine.m`](stateflow/build_state_machine.m) |
-| 4. Testing, deployment and how results were evaluated | [Validation Results](#validation-results), [Sim-to-Real](#sim-to-real-what-the-timing-does-and-doesnt-validate), [Deployment](#deployment-what-actually-reached-the-robot) |
+| 4. Testing, deployment and how results were evaluated | [Validation Results](#validation-results), [Sim vs Real](#sim-vs-real-our-field-layouts-in-the-simulator), [Sim-to-Real](#sim-to-real-what-the-timing-does-and-doesnt-validate), [Deployment](#deployment-what-actually-reached-the-robot) |
 | 5. Achievements, lessons learned, reflections on MathWorks tools | [Conclusion](#conclusion), [Lessons Learned and Product Feedback](#lessons-learned-and-product-feedback) |
 
 ## Evidence at a Glance
@@ -36,6 +36,8 @@ Every number in this report, and what kind of evidence it is:
 | Missions in `'gyro'` mode (robot's real architecture), 12 layouts, seed 42 | 12/12 complete, 12/12 full parks, 0 barrier touches | Simulated (development set) | [Validation Results](#gyro-mode-the-robots-own-architecture) |
 | `'gyro'` mode, 30 layouts, seed 7 | 30/30 complete, 30/30 full parks, 0 barrier touches | Simulated (development set) | [Validation Results](#gyro-mode-the-robots-own-architecture) |
 | `'gyro'` mode, 30 held-out layouts, seed 2026 (never used while tuning) | 29/30 complete, 29/30 full parks, 0 barrier touches | Simulated (held-out test) | [Validation Results](#gyro-mode-the-robots-own-architecture) |
+| Simulator on our 32 real field layouts × 2 directions | 61/64 complete vs 58/64 on the real robot; 0 of 6 real failures predicted; 0 barrier touches vs 6 real parking-marker hits | Simulated vs measured (run sheets) | [Sim vs Real](#sim-vs-real-our-field-layouts-in-the-simulator) |
+| Same 64 runs with a degraded camera (noise, blur, lighting) | Outcome class unchanged in 64/64 | Simulated | [Sim vs Real](#sim-vs-real-our-field-layouts-in-the-simulator) |
 | Stateflow chart vs scripted scenario | 14/14 expected transitions pass | Simulated (Stateflow) | [Stateflow Model](#stateflow-model-of-the-state-machine) |
 | Average simulated mission time | 148.2 s | Simulated (not real-world time) | [Sim-to-Real](#sim-to-real-what-the-timing-does-and-doesnt-validate) |
 | Steering-gain sweep (`KP_BLOCK`, `'field'` mode) | Flat optimum 0.05–0.09; ≥ 0.12 costs up to +20% time | Simulated, not deployed | [Closing the Loop](#closing-the-loop-simulation-tuned-parameters) |
@@ -65,6 +67,7 @@ Every number in this report, and what kind of evidence it is:
 - [Full Mission: Parking and Both Directions](#full-mission-parking-and-both-directions)
 - [Engineering Iterations](#engineering-iterations)
 - [Validation Results](#validation-results)
+- [Sim vs Real: Our Field Layouts in the Simulator](#sim-vs-real-our-field-layouts-in-the-simulator)
 - [Power Budget: Prediction → Measurement → Verification](#power-budget-prediction--measurement--verification)
 - [Closing the Loop: Simulation-Tuned Parameters](#closing-the-loop-simulation-tuned-parameters)
 - [Control Analysis: Inside the Steering Loops](#control-analysis-inside-the-steering-loops)
@@ -338,6 +341,100 @@ Full logs: [`results/gyro_eval_seed42_12runs.txt`](obstacle_challenge/results/gy
 [`results/gyro_holdout_seed2026_30runs.txt`](obstacle_challenge/results/gyro_holdout_seed2026_30runs.txt),
 [`results/field_eval_seed42_12runs.txt`](obstacle_challenge/results/field_eval_seed42_12runs.txt).
 
+## Sim vs Real: Our Field Layouts in the Simulator
+
+All the results above compare the simulator with itself. Here we compare it
+with the real robot. We took the **32 pillar layouts our robot
+actually drove** during field testing (Phase 2 C1–C24 + C8a and Phase 3 M1–M7,
+from [`test/field_logs/coverage_matrix.md`](../test/field_logs/coverage_matrix.md)),
+ran each one through the simulator in both directions, and put the simulated
+result next to the result written on our run sheets. No new robot runs were
+made for this: every real outcome is copied from the sheets, and every
+simulated outcome comes from
+[`compare_real_layouts.m`](obstacle_challenge/compare_real_layouts.m)
+(`'gyro'` mode, the robot's architecture).
+
+- **Layouts:** [`real_layouts.m`](obstacle_challenge/real_layouts.m) holds all
+  32 pillar strings and the real result of the first attempt in each
+  direction (Phase 2: 21–22 Aug first round; Phase 3: 23–24 Aug).
+- **Seats → mat coordinates:** our printed seat numbering
+  ([`diagnostic_pillar_numbering.png`](../test/input_config/diagnostic_pillar_numbering.png))
+  uses the same mat dimensions and image coordinates as the simulator, so each
+  seat maps to an official position (inner row 0.90 m / outer row 1.10 m from
+  the centre, slots at −0.5 / 0 / +0.5 m). We checked the mapping by plotting
+  simulated trajectories over the layouts: every pillar is passed on the
+  correct side.
+- **Directions:** "ACW" on our sheets (leave the start section past seat 5
+  towards seats 6/7) is the simulator's `'cw'` start pose; real "CW" is sim
+  `'ccw'`. Only the labels differ.
+- **Classes**, as on the sheets: *clean* (3 laps + parked, no contact),
+  *contact* (finished, but touched a wall or parking marker), *fail* (did not
+  finish cleanly).
+
+![Sim vs real on 32 field layouts](obstacle_challenge/results/sim_vs_real_grid.png)
+
+| 64 runs (32 layouts × 2 directions) | Real robot | Simulator |
+|---|---|---|
+| Clean | 54 | 61 |
+| Contact | 4 | 0 |
+| Fail | 6 | 3 |
+
+**What we found:**
+
+1. **The simulator is optimistic, and it did not predict any of the 6 real
+   failures.** It completed all 6 layout/direction cases where the real robot
+   failed. Overall it agrees with the real result in 55 of 64 cases, but
+   simply guessing "the robot finishes" would score 58 of 64, so case by case
+   it has no predictive power for our robot yet.
+2. **Parking is the biggest gap.** 4 of the 6 real failures and 2 of the 4
+   real contacts were parking-marker hits (C1, C3, C6, C8, C10, C11). The
+   simulator recorded **0 barrier touches in all 64 runs**. Its pivot
+   turn-in (see [Known Limitations](#known-limitations)) is too forgiving to
+   reproduce how the real car meets the markers.
+3. **The other two real failures were pillar hits** (C8 CW at seat 13, C9 ACW
+   at seat 16). The simulator passed both, and C9 ACW with 0.19 m clearance.
+4. **The simulator's own 3 failures did not happen on the real robot:**
+   C18 ACW (a reverse-and-retry loop, 27 reverses, ran out of time) and
+   C21 CW / C24 ACW (3 laps done, but the parking manoeuvre never finished).
+   These point at weaknesses in the model's corner and parking logic, not in
+   the robot.
+5. **Long reverse loops cluster on the seat-4 layouts.** 10 of the 18 runs
+   that start with a pillar at seat 4 (C9–C16, M4, M7) needed 9–10 reverses
+   in the simulator, against 1 of the other 46 runs. On the real robot those
+   layouts failed or touched in 3 of 18 runs, about the same rate as the rest
+   (7 of 46), so this is a simulator weakness, not something it predicted.
+6. **Pillar clearance.** In 34 of 64 runs the robot's centre reached the
+   simulator's 0.14 m pillar collision circle at least once. That circle is
+   drawn around the robot's half-diagonal, so it is conservative and does not
+   mean the real body would touch, but it means the "worst clearance 0.14 m"
+   figure above is the model's limit, not a safety margin.
+7. **Lap counting.** On layout C2 (= M5) and C17 CW the simulator counted 4
+   laps before parking, so its lap counter can overcount on some layouts.
+
+**Camera noise check.** We added an optional degraded camera
+([`camera_noise.m`](obstacle_challenge/camera_noise.m), off by default):
+±25% brightness change per frame, a random colour cast (σ = 8), per-pixel
+sensor noise (σ = 12) and a 3 × 3 blur, seeded per run so results repeat. On
+the same layouts the outcome class did not change in any of the 64 runs
+(`'gyro'` mode), and pillar detection kept working
+(the biggest blob's area dropped by about 7% in a test frame). So the gap to
+the real robot is not explained by the idealised camera. It is generic image
+noise, not a model of our Pi camera.
+
+**Caveats.** The field data is from August; `'gyro'` mode models the robot's
+November architecture (see [Perception](#perception-vision-pipeline-kept-in-sync)),
+so some differences can come from robot code changes rather than the model.
+Each real result is a single attempt per direction. The full comparison was
+run in GNU Octave and re-run in MATLAB R2026b; every row we cross-checked
+between the two matched exactly.
+
+**Next steps.** The randomized-layout pass rates earlier in this
+report measure the model, not the robot. To make the model predictive, the
+next work is (1) a parking model with the real Ackermann reversing path and
+marker geometry, the cause of most real failures, (2) fixing the corner-exit
+reverse loops that show up on seat-4 starts, and (3) the lap counter. Full
+results: [`results/sim_vs_real_gyro.csv`](obstacle_challenge/results/sim_vs_real_gyro.csv).
+
 ## Power Budget: Prediction → Measurement → Verification
 
 1. **Prediction.** With datasheet estimates, `power_budget.m` flagged a
@@ -584,9 +681,14 @@ Stated openly, because knowing a model's limits is part of using it:
   code**, because the real rules work in camera-image coordinates.
 - **Parking entry uses a pivot turn-in** — the unicycle model rotates in
   place; the physical Ackermann car needs a reversing S-curve. Geometry and
-  scoring transfer; the entry trajectory does not.
-- **Idealized camera** — no noise, blur, or lighting variation, so simulated
-  clearances are optimistic bounds.
+  scoring transfer; the entry trajectory does not. On our real field layouts
+  this is the largest sim-to-real gap: 0 simulated barrier touches against 6
+  real parking-marker hits ([Sim vs Real](#sim-vs-real-our-field-layouts-in-the-simulator)).
+- **Idealized camera by default** — no noise, blur, or lighting variation
+  unless `CFG.cam_noise` is set ([`camera_noise.m`](obstacle_challenge/camera_noise.m)).
+  With generic noise on, outcomes on our field layouts did not change.
+- **Not yet predictive for our robot** — on the 32 layouts the real robot
+  drove, the simulator did not predict any of the 6 real failures.
 - **No orange/blue line detection** — the sim counts laps geometrically.
 
 ## Conclusion
