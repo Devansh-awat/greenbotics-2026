@@ -1,15 +1,14 @@
 function best = sweep_kp()
-% sweep_kp  Closes the simulation → hardware loop for KP_BLOCK.
+% sweep_kp  Steering-gain sweep for KP_BLOCK on paired randomized layouts.
 %
-%   KP_BLOCK is the camera steering gain on the REAL robot
-%   ('field' mode's simulation-baseline law: servo = KP_BLOCK * (cx -
-%   target_x), currently 0.09 — see config.m's sync note).
-%   This sweep runs each candidate gain on the SAME six officially
-%   randomized layouts (paired comparison) and measures pass rate,
-%   completion time and worst block clearance.
-%
-%   The winning value is the sim's recommendation for config.py on the
-%   physical robot — deploy it and verify with a stopwatch lap.
+%   KP_BLOCK is the gain of 'field' mode's simplified camera steering law
+%   (servo = KP_BLOCK * (cx - target_x), currently 0.09, see config.m).
+%   The real robot does NOT use this law: it steers with the rule engine in
+%   src/obstacle_challenge/rules.py and the gyro PD in tuning.py, so the
+%   result is not deployed. What the sweep shows is the method: each
+%   candidate gain runs on the SAME six officially randomized layouts
+%   (paired comparison), and pass rate, completion time and worst pillar
+%   clearance are compared. See matlab/README.md, 'Deployment'.
 
 kp_values = [0.05 0.07 0.09 0.12 0.15];
 n_layouts = 6;

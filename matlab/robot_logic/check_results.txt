@@ -1,0 +1,31 @@
+Stateflow chart vs real robot logs (2026-12-02)
+
+Run 2026-11-23_15-38-52 (counter-clockwise), 648 recorded frames
+  rule: chart = robot on 94.1% of frames (98.1% without the 26 surprise-rule "hold" frames)
+  turns: chart = robot on 99.1% of frames, final 12 (robot 12)
+  chart = MATLAB reference on 100.0% of frames
+  frames where the chart and the robot chose a different rule:
+    frame 221 (robot frame 2239): robot green, chart wall
+    frame 222 (robot frame 2241): robot green, chart wall
+    frame 223 (robot frame 2243): robot green, chart wall
+    frame 224 (robot frame 2245): robot green, chart wall
+    frame 441 (robot frame 2679): robot green, chart wall
+    frame 442 (robot frame 2681): robot green, chart wall
+    frame 443 (robot frame 2683): robot green, chart wall
+    frame 444 (robot frame 2685): robot green, chart wall
+    frame 445 (robot frame 2687): robot green, chart wall
+    frame 446 (robot frame 2689): robot green, chart wall
+    frame 447 (robot frame 2691): robot green, chart wall
+    frame 448 (robot frame 2693): robot green, chart wall
+
+Run 2026-11-23_15-40-02 (counter-clockwise), 657 recorded frames
+  rule: chart = robot on 98.5% of frames (100.0% without the 10 surprise-rule "hold" frames)
+  turns: chart = robot on 99.2% of frames, final 12 (robot 12)
+  chart = MATLAB reference on 100.0% of frames
+
+Run 2026-11-23_15-43-13 (counter-clockwise), 631 recorded frames
+  rule: chart = robot on 99.8% of frames (100.0% without the 1 surprise-rule "hold" frames)
+  turns: chart = robot on 99.4% of frames, final 12 (robot 12)
+  chart = MATLAB reference on 100.0% of frames
+
+ALL RUNS: 1936 frames. Rule agreement 97.5% (99.4% without hold frames), turn agreement 99.2%, chart = reference 100.0%

@@ -13,8 +13,8 @@ report:
 | Rubric section (points) | Where to find it |
 |---|---|
 | Problem context and strategy (5) | [Problem Statement](#problem-statement), [Project Objectives](#project-objectives), [Why MATLAB, and Which Products](#why-matlab-and-which-products) |
-| Innovation and modeling (5) | [Simulation Architecture](#simulation-architecture), [Perception](#perception-vision-pipeline-kept-in-sync), [Navigation and State Machine](#navigation-and-state-machine), [Stateflow Model](#stateflow-model-of-the-state-machine), [Official WRO Randomization](#official-wro-randomization), [Full Mission](#full-mission-parking-and-both-directions), [Power Budget](#power-budget-prediction--measurement--verification) |
-| Test and verification (5) | [Validation Results](#validation-results), [Sim vs Real](#sim-vs-real-our-field-layouts-in-the-simulator), [Engineering Iterations](#engineering-iterations), [Closing the Loop](#closing-the-loop-simulation-tuned-parameters), [Control Analysis](#control-analysis-inside-the-steering-loops), [Sim-to-Real](#sim-to-real-what-the-timing-does-and-doesnt-validate), [Deployment](#deployment-what-actually-reached-the-robot) |
+| Innovation and modeling (5) | [Simulation Architecture](#simulation-architecture), [Perception](#perception-vision-pipeline-kept-in-sync), [Navigation and State Machine](#navigation-and-state-machine), [Stateflow Model](#stateflow-model-of-the-state-machine), [Stateflow model of the robot](#stateflow-model-of-the-robots-own-decision-logic-checked-against-real-runs), [Official WRO Randomization](#official-wro-randomization), [Full Mission](#full-mission-parking-and-both-directions), [Power Budget](#power-budget-prediction--measurement--verification) |
+| Test and verification (5) | [Stateflow vs robot logs](#stateflow-model-of-the-robots-own-decision-logic-checked-against-real-runs), [Validation Results](#validation-results), [Sim vs Real](#sim-vs-real-our-field-layouts-in-the-simulator), [Engineering Iterations](#engineering-iterations), [Closing the Loop](#closing-the-loop-simulation-tuned-parameters), [Control Analysis](#control-analysis-inside-the-steering-loops), [Sim-to-Real](#sim-to-real-what-the-timing-does-and-doesnt-validate), [Deployment](#deployment-what-actually-reached-the-robot) |
 | Code quality and readability (3) | [Simulation Architecture](#simulation-architecture) (module table), [How to Run](#how-to-run), code in [`obstacle_challenge/`](obstacle_challenge/) |
 | Report quality and product feedback (2) | [Lessons Learned and Product Feedback](#lessons-learned-and-product-feedback), [Known Limitations](#known-limitations), [Conclusion](#conclusion) |
 
@@ -38,6 +38,7 @@ Every number in this report, and what kind of evidence it is:
 | `'gyro'` mode, 30 held-out layouts, seed 2026 (never used while tuning) | 29/30 complete, 29/30 full parks, 0 barrier touches | Simulated (held-out test) | [Validation Results](#gyro-mode-the-robots-own-architecture) |
 | Simulator on our 32 real field layouts × 2 directions | 61/64 complete vs 58/64 on the real robot; 0 of 6 real failures predicted; 0 barrier touches vs 6 real parking-marker hits | Simulated vs measured (run sheets) | [Sim vs Real](#sim-vs-real-our-field-layouts-in-the-simulator) |
 | Same 64 runs with a degraded camera (noise, blur, lighting) | Outcome class unchanged in 64/64 | Simulated | [Sim vs Real](#sim-vs-real-our-field-layouts-in-the-simulator) |
+| Stateflow chart of the robot's decision logic vs 3 real robot runs (1,936 frames) | Rule choice matches the robot on 99.4% of frames (97.5% counting surprise-rule frames); turn count 99.2%, 12/12 on every run | Measured (robot logs) vs Stateflow | [Stateflow model of the robot](#stateflow-model-of-the-robots-own-decision-logic-checked-against-real-runs) |
 | Stateflow chart vs scripted scenario | 14/14 expected transitions pass | Simulated (Stateflow) | [Stateflow Model](#stateflow-model-of-the-state-machine) |
 | Average simulated mission time | 148.2 s | Simulated (not real-world time) | [Sim-to-Real](#sim-to-real-what-the-timing-does-and-doesnt-validate) |
 | Steering-gain sweep (`KP_BLOCK`, `'field'` mode) | Flat optimum 0.05–0.09; ≥ 0.12 costs up to +20% time | Simulated, not deployed | [Closing the Loop](#closing-the-loop-simulation-tuned-parameters) |
@@ -63,6 +64,7 @@ Every number in this report, and what kind of evidence it is:
 - [Perception: Vision Pipeline, Kept in Sync](#perception-vision-pipeline-kept-in-sync)
 - [Navigation and State Machine](#navigation-and-state-machine)
 - [Stateflow Model of the State Machine](#stateflow-model-of-the-state-machine)
+- [Stateflow Model of the Robot's Own Decision Logic](#stateflow-model-of-the-robots-own-decision-logic-checked-against-real-runs)
 - [Official WRO Randomization](#official-wro-randomization)
 - [Full Mission: Parking and Both Directions](#full-mission-parking-and-both-directions)
 - [Engineering Iterations](#engineering-iterations)
@@ -248,6 +250,80 @@ Simulink**: [`stateflow/greenbotics_state_machine.slx`](stateflow/greenbotics_st
 - **Next step:** drive the chart with inputs logged from a full simulator run
   and compare the two state sequences step by step.
 
+## Stateflow Model of the Robot's Own Decision Logic, Checked Against Real Runs
+
+The chart above models the simulator. This second chart models **the robot**:
+the per-frame state logic of `src/obstacle_challenge/rules.py`, the code that
+drives the real car. We replayed **three real obstacle runs** recorded on
+23 Nov (1,936 frames, 12 turns each, counter-clockwise) through it and compared
+its output with what the robot itself logged on every frame.
+
+![Stateflow chart of the robot's decision logic](robot_logic/robot_rules_chart.png)
+
+- **What the chart holds**, as three parallel states that run in this order
+  every frame:
+  - `HISTORY`: the last three orange-line detections (the memory of
+    `count_turns`) and whether a pillar in the close ROI may trigger the close
+    swerve (magenta only after 5 s, `CLOSE_SWERVE['magenta']['after_s']`).
+  - `TURNS`: the turn counter. A turn is counted when orange is seen on two
+    frames after a frame without it, then `COOLDOWN` ignores orange for
+    `after(30, tick)`: 60 robot frames (`ORANGE_COOLDOWN_FRAMES = 30/SPED`),
+    which is 30 recorded frames because the robot records every 2nd frame.
+  - `RULES`: which rule drives the car. Like `decide()` in `rules.py`, the
+    choice is made afresh on every frame through one junction, in the `RULES`
+    priority order: close pillar, red, green, wall follow.
+- **Inputs**: four signals per recorded frame, read from the robot's own logs
+  (`test/run_logs/*/raw.mp4.overlay.jsonl`) by
+  [`load_robot_log.m`](robot_logic/load_robot_log.m): pillar in the close
+  ROI, the pillar `pick_target_block` chooses, orange line seen, run time. The
+  two perception steps before the state logic (the next-straight pillar filter
+  and `pick_target_block`) are ported to MATLAB there, with the values from
+  `tuning.py`.
+- **Two checks**: the chart against the robot's logged rule and turn count,
+  and the chart against a plain-MATLAB version of the same logic
+  ([`robot_rules_ref.m`](robot_logic/robot_rules_ref.m)), so a mistake in
+  either one shows up.
+- **How to run**: `build_robot_rules_chart` in
+  [`robot_logic/`](robot_logic/) builds
+  [`robot_rules_chart.slx`](robot_logic/robot_rules_chart.slx) from code,
+  simulates every recorded run (one model step per recorded frame) and writes
+  [`check_results.txt`](robot_logic/check_results.txt) and one timeline plot
+  per run. About one minute in MATLAB R2026b.
+
+| Run (23 Nov) | Frames | Rule: chart = robot | Same, without "hold" frames | Turns: chart = robot | Final turns (chart / robot) | Chart = MATLAB reference |
+|---|---|---|---|---|---|---|
+| 15:38:52 | 648 | 94.1% | 98.1% (26 hold frames) | 99.1% | 12 / 12 | 100% |
+| 15:40:02 | 657 | 98.5% | 100% (10 hold frames) | 99.2% | 12 / 12 | 100% |
+| 15:43:13 | 631 | 99.8% | 100% (1 hold frame) | 99.4% | 12 / 12 | 100% |
+| **All** | **1,936** | **97.5%** | **99.4%** | **99.2%** | **36 / 36** | **100%** |
+
+![Robot vs chart, run 15:38:52](robot_logic/timeline_2026-11-23_15-38-52.png)
+
+**What the differences are:**
+
+- **"hold" frames (37).** These runs were Surprise Rule tests. The robot ran
+  a test rule (`hold:red` / `hold:green`) that is not in the committed
+  `rules.py`, so the chart cannot produce it. We count them separately rather
+  than leave them out.
+- **12 frames in the first run** where the robot steered at a green pillar
+  that the committed code treats as a pillar on the next straight and ignores
+  (`_is_next_straight_pillar`), so the chart chose wall following. The other
+  two runs have no such frames. The robot on that run was most likely running
+  the surprise-rule test version of this filter; we could not confirm it from
+  the repo.
+- **Turn count (about 1% of frames).** The chart reaches each turn on the
+  same lap as the robot, but sometimes one recorded frame earlier or later.
+  This is the half-rate recording: the robot counts turns on every frame,
+  the log holds every 2nd one.
+
+**What this shows and what it does not.** The decision logic in the chart
+reproduces the real robot's choices on 99.4% of the frames it can model, and
+its turn counts end at 12 on all three runs, as the robot's did. It is checked
+open loop: the inputs are what the robot saw, so this tests the logic, not
+where the car would have driven if it had decided differently. It covers rule
+choice and turn counting, not the steering angle each rule computes (that needs
+the wall mask, which the recordings do not store; see `src/tools/replay.py`).
+
 ## Official WRO Randomization
 
 `place_obstacles_random.m` implements the rulebook procedure, cross-checked
@@ -425,8 +501,7 @@ noise, not a model of our Pi camera.
 November architecture (see [Perception](#perception-vision-pipeline-kept-in-sync)),
 so some differences can come from robot code changes rather than the model.
 Each real result is a single attempt per direction. The full comparison was
-run in GNU Octave and re-run in MATLAB R2026b; every row we cross-checked
-between the two matched exactly.
+run in GNU Octave and re-run in MATLAB R2026b, with the same results.
 
 **Next steps.** The randomized-layout pass rates earlier in this
 report measure the model, not the robot. To make the model predictive, the
@@ -529,9 +604,14 @@ average 8.7 s per pass):
 - **Image Processing Toolbox** supplies `rgb2hsv` and `regionprops`
   (`find_biggest_block.m`), the HSV-threshold-plus-blob-analysis pair that
   stands in for the camera pipeline.
-- **Simulink and Stateflow** hold an executable chart of the navigation
-  state machine ([Stateflow Model](#stateflow-model-of-the-state-machine)),
-  built from a script and checked against a scripted scenario. No Simscape.
+- **Simulink and Stateflow** hold two executable charts, both built from a
+  script: one of the simulator's navigation state machine
+  ([Stateflow Model](#stateflow-model-of-the-state-machine)), checked against
+  a scripted scenario, and one of the real robot's decision logic, run on
+  three recorded robot runs and checked frame by frame against what the robot
+  logged ([robot chart](#stateflow-model-of-the-robots-own-decision-logic-checked-against-real-runs)).
+  Parallel states, a junction for the rule priority and `after()` temporal
+  logic for the turn cooldown. No Simscape.
 - **Why a separate MATLAB model rather than re-running the Python control
   code in a Python simulator:** writing the control logic a second time, in
   a different language, forces an independent re-derivation of the steering

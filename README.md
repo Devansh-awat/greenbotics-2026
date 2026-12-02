@@ -1675,6 +1675,8 @@ saved after each run. Click the preview for the full video (29 s).*
 - Full report: [matlab/README.md](matlab/README.md), with a [rubric guide](matlab/README.md#rubric-guide) and an [evidence table](matlab/README.md#evidence-at-a-glance) at the top
 - All MATLAB code: [matlab/obstacle_challenge/](matlab/obstacle_challenge/); start with [`run.m`](matlab/obstacle_challenge/run.m) (interactive simulator) and [`evaluate.m`](matlab/obstacle_challenge/evaluate.m) (batch test on official randomized layouts)
 - Stateflow model of the navigation state machine: [matlab/stateflow/](matlab/stateflow/) (14/14 transition checks pass; [details](matlab/README.md#stateflow-model-of-the-state-machine))
+- Stateflow model of the **real robot's** decision logic, run on 3 recorded robot runs: [robot_rules_chart.slx](matlab/robot_logic/robot_rules_chart.slx) matches the rule the robot chose on 99.4% of 1,936 frames and its turn count on 99.2% ([details](matlab/README.md#stateflow-model-of-the-robots-own-decision-logic-checked-against-real-runs))
+- Simulator run on the 32 layouts we tested on the field, compared with the real results ([details](matlab/README.md#sim-vs-real-our-field-layouts-in-the-simulator))
 - Products used: MATLAB, Image Processing Toolbox, Simulink and Stateflow ([why](matlab/README.md#why-matlab-and-which-products))
 
 ---
